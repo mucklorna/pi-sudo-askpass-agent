@@ -213,11 +213,11 @@ Install the package with pi:
 ```sh
 # From npm
 pi install npm:pi-sudo-askpass-agent
-pi install npm:pi-sudo-askpass-agent@0.1.0   # pin a version
+pi install npm:pi-sudo-askpass-agent@0.1.1   # pin a version
 
 # From git
 pi install git:github.com/mucklorna/pi-sudo-askpass-agent
-pi install git:github.com/mucklorna/pi-sudo-askpass-agent@v0.1.0   # pin a tag
+pi install git:github.com/mucklorna/pi-sudo-askpass-agent@v0.1.1   # pin a tag
 
 # From a local checkout
 pi install ./pi-sudo-askpass-agent
@@ -381,7 +381,7 @@ pi-sudo-askpass-agent/
 
 ## Status and limitations
 
-- **Version 0.1.0, beta.** Linux-only; Windows/macOS is a no-op.
+- **Version 0.1.1, beta.** Linux-only; Windows/macOS is a no-op.
 - **Live acceptance is manual.** CI and `prepublishOnly` run the unit and stub-based shell
   tests; checks against a real `sudo`, `pam_faillock` and `dash` are manual on the target
   Linux host.

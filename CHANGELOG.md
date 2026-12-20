@@ -7,12 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- Linux-only wiring tests for `src/index.ts` (session lifecycle, `PATH` shim install and
+  cleanup, `/sudo-status` and `--reset`, project `.env` and loose-permission warnings, missing
+  kit, empty/unset secret), bringing line coverage to 96% (`core.ts` 100%).
+- `npm run coverage` (`node --test --experimental-test-coverage`) and a coverage step in CI.
+- `PI_TEST_SHELL` override for the shell differential tests, so they can run under `dash`.
+
 ### Changed
 
-- README badges: link the pi.dev package page and npm package, add downloads, zero
-  dependencies, zero prompt footprint, security policy, and conventional commits badges.
-- `npm run coverage` (`node --test --experimental-test-coverage`) and Linux-only tests for
-  `src/index.ts` wiring (session lifecycle, `/sudo-status`, warnings), with coverage run in CI.
+- README badges: link the pi.dev package page and npm package, show downloads, zero
+  dependencies, zero prompt footprint, security policy, conventional commits, test count and
+  measured coverage.
+- CI uses `actions/checkout@v7` and `actions/setup-node@v7`; the publish workflow is
+  idempotent for already-published versions.
+- `npm test` uses test auto-discovery (`node --test`) instead of a directory argument.
+- Internal design/plan documents are no longer part of the public repository.
+
+### Fixed
+
+- Shell test fixtures mark stub scripts executable (required on Linux; hidden by Git Bash on
+  Windows).
 
 ## [0.1.0] - 2026-12-20
 
@@ -43,5 +61,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Empty `PI_SUDO_ASKPASS_PASSWORD` is an error, not a fallback to the kit helper.
 - The extension is a complete no-op on non-Linux platforms.
 
-[Unreleased]: https://github.com/mucklorna/pi-sudo-askpass-agent/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mucklorna/pi-sudo-askpass-agent/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/mucklorna/pi-sudo-askpass-agent/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mucklorna/pi-sudo-askpass-agent/releases/tag/v0.1.0
