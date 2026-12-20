@@ -318,7 +318,7 @@ Requires Node.js ≥ 22.19. There are no runtime dependencies and no build step 
 the TypeScript types natively.
 
 ```sh
-npm test          # node --test test/
+npm test          # node --test (auto-discovers test/*.test.ts)
 npm run check     # tests + npm pack --dry-run
 ```
 

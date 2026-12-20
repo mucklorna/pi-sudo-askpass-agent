@@ -10,7 +10,7 @@ Thanks for taking the time to improve `pi-sudo-askpass-agent`.
 - No runtime dependencies and no install step:
 
 ```sh
-npm test          # node --test test/
+npm test          # node --test (auto-discovers test/*.test.ts)
 npm run check     # tests + npm pack --dry-run
 ```
 
