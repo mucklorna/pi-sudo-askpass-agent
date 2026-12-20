@@ -1,0 +1,68 @@
+name: Bug report
+description: Report incorrect behavior or a crash
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Use
+        [private advisories](https://github.com/mucklorna/pi-sudo-askpass-agent/security/advisories/new)
+        instead — see [SECURITY.md](https://github.com/mucklorna/pi-sudo-askpass-agent/blob/main/SECURITY.md).
+        Never paste your password or `.env` contents.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Actual behavior, error messages, and exit codes.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands or a minimal test case. Use placeholders for secrets.
+      render: sh
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: "22.19.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and shell
+      placeholder: "Ubuntu 24.04, /bin/sh (dash), sudo 1.9"
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: "/sudo-status output"
+      description: Paste the report if the shim is installed. It never contains the secret.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I did not include a real password or secret value.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true

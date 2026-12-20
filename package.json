@@ -1,0 +1,22 @@
+{
+  "name": "pi-sudo-askpass-agent",
+  "version": "0.1.0",
+  "description": "Passwordless sudo PATH shim for pi.dev agent sessions on Linux — zero prompt footprint",
+  "license": "MIT",
+  "author": "mucklorna",
+  "repository": { "type": "git", "url": "git+https://github.com/mucklorna/pi-sudo-askpass-agent.git" },
+  "homepage": "https://github.com/mucklorna/pi-sudo-askpass-agent#readme",
+  "bugs": { "url": "https://github.com/mucklorna/pi-sudo-askpass-agent/issues" },
+  "type": "module",
+  "keywords": ["pi-package", "pi", "pi-extension", "sudo", "askpass", "linux"],
+  "pi": { "extensions": ["./src/index.ts"] },
+  "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
+  "engines": { "node": ">=22.19" },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "scripts": {
+    "test": "node --test test/",
+    "test:watch": "node --test --watch test/",
+    "check": "npm test && npm pack --dry-run",
+    "prepublishOnly": "npm test"
+  }
+}

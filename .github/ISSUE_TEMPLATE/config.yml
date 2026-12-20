@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mucklorna/pi-sudo-askpass-agent/security/advisories/new
+    about: Report secret leaks or guard/breaker bypasses privately, not in a public issue.
+  - name: pi.dev package directory
+    url: https://pi.dev/packages
+    about: Documentation and other pi packages.
