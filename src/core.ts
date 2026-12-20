@@ -68,7 +68,7 @@ export function classifySecretSource(password: string | undefined): "env" | "emp
   return password === "" ? "empty" : "env";
 }
 
-/** Minimal stat fields needed for the kit helper, guard and pass file checks. */
+/** Minimal stat fields needed for the fallback helper, guard and pass file checks. */
 export interface FileStat {
   isFile: boolean;
   mode: number;
@@ -76,7 +76,7 @@ export interface FileStat {
   size: number;
 }
 
-/** Executable file of the current user without group/other write: kit helper or guard. */
+/** Executable file of the current user without group/other write: fallback helper or guard. */
 export function userExecutableOk(s: FileStat | null, currentUid: number): boolean {
   return (
     s !== null &&
@@ -150,15 +150,15 @@ function scriptHeader(kind: string, generator: string): string {
 }
 
 const EMPTY_PASSWORD_MESSAGE =
-  "pi-sudo: PI_SUDO_ASKPASS_PASSWORD is set but empty; unset it to use the kit helper";
+  "pi-sudo: PI_SUDO_ASKPASS_PASSWORD is set but empty; unset it to use the fallback helper";
 
 /**
  * Text of the `/bin/sh` `sudo` shim with baked-in absolute paths. Option parsing mirrors
  * classifySudoArgs; passthrough `-n`/help/version — exec the real sudo; auth branch:
- * breaker → secret preflight (when env is unset — kit fallback readiness: `[ -x` kit,
+ * breaker → secret preflight (when env is unset — fallback readiness: `[ -x` helper,
  * `[ -s` pass) → askpass helper executability → guard → sudo -A as a child process →
  * breaker on headroom drop. Full permission checks (owner, mode, directory) live behind the
- * shim: the kit helper (fail-closed) and node-side preflight (userExecutableOk/passFileOk).
+ * shim: the fallback helper (fail-closed) and node-side preflight (userExecutableOk/passFileOk).
  * The secret is never rendered: the script reads PI_SUDO_ASKPASS_PASSWORD at call time.
  */
 export function renderShim(p: {
@@ -166,14 +166,14 @@ export function renderShim(p: {
   guardPath: string;
   askpassHelperPath: string;
   runtimeDir: string;
-  kitHelperPath: string;
+  fallbackHelperPath: string;
   passFilePath: string;
 }): string {
   return `${scriptHeader("shim", "renderShim")}SUDO=${shQuote(p.sudoPath)}
 GUARD=${shQuote(p.guardPath)}
 HELPER=${shQuote(p.askpassHelperPath)}
 RUNTIME=${shQuote(p.runtimeDir)}
-KIT=${shQuote(p.kitHelperPath)}
+FALLBACK=${shQuote(p.fallbackHelperPath)}
 PASS=${shQuote(p.passFilePath)}
 
 # Parse options up to -- or the first non-option token (classifySudoArgs semantics).
@@ -223,15 +223,15 @@ if [ -e "$RUNTIME/breaker" ]; then
   exit 1
 fi
 
-# Secret preflight: empty variable — refuse without fallback; unset — kit fallback
-# ([ -x ] kit helper and [ -s ] pass file; permissions are checked by the kit and node-side).
+# Secret preflight: empty variable — refuse without fallback; unset — fallback readiness
+# ([ -x ] fallback helper and [ -s ] pass file; permissions are checked by the helper and node-side).
 if [ -n "\${PI_SUDO_ASKPASS_PASSWORD+set}" ]; then
   if [ -z "$PI_SUDO_ASKPASS_PASSWORD" ]; then
     echo "${EMPTY_PASSWORD_MESSAGE}" >&2
     exit 1
   fi
-elif [ ! -x "$KIT" ] || [ ! -s "$PASS" ]; then
-  echo "pi-sudo: PI_SUDO_ASKPASS_PASSWORD is not set and the kit fallback is not ready (askpass helper + ~/.config/sudo/pass); run ~/.local/bin/sudo-pass-set" >&2
+elif [ ! -x "$FALLBACK" ] || [ ! -s "$PASS" ]; then
+  echo "pi-sudo: PI_SUDO_ASKPASS_PASSWORD is not set and the fallback is not ready (askpass helper + ~/.config/sudo/pass); run ~/.local/bin/sudo-pass-set" >&2
   exit 1
 fi
 
@@ -244,7 +244,7 @@ fi
 
 # Guard: fail-closed; guard permissions are checked node-side (§6.3 rev.), the guard prints why.
 if [ ! -x "$GUARD" ]; then
-  echo "pi-sudo: sudo-faillock-guard is missing or not executable; install the sudo-askpass-agent kit" >&2
+  echo "pi-sudo: sudo-faillock-guard is missing or not executable; install sudo-askpass-agent" >&2
   exit 1
 fi
 "$GUARD" --min 3 || exit 1
@@ -274,11 +274,11 @@ exit $rc
  * Text of the `/bin/sh` askpass helper (SUDO_ASKPASS for the shim): answers exactly one
  * password prompt per sudo call — atomic one-shot via mkdir. Secret source: non-empty
  * PI_SUDO_ASKPASS_PASSWORD from the environment (to stdout), empty — refuse without
- * fallback, unset — exec the kit helper. The secret is never stored or printed to stderr.
+ * fallback, unset — exec the fallback helper. The secret is never stored or printed to stderr.
  */
-export function renderHelper(p: { runtimeDir: string; kitHelperPath: string }): string {
+export function renderHelper(p: { runtimeDir: string; fallbackHelperPath: string }): string {
   return `${scriptHeader("askpass helper", "renderHelper")}RUNTIME=${shQuote(p.runtimeDir)}
-KIT_HELPER=${shQuote(p.kitHelperPath)}
+FALLBACK_HELPER=${shQuote(p.fallbackHelperPath)}
 
 ONCE="\${PI_SUDO_ASKPASS_ONCE:-}"
 case "$ONCE" in
@@ -305,7 +305,7 @@ if [ -n "\${PI_SUDO_ASKPASS_PASSWORD+set}" ]; then
   fi
   printf '%s\\n' "$PI_SUDO_ASKPASS_PASSWORD"
 else
-  exec "$KIT_HELPER"
+  exec "$FALLBACK_HELPER"
 fi
 `;
 }

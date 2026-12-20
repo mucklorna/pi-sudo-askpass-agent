@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The external helper set is now referenced as `sudo-askpass-agent` (fallback helper)
+  everywhere: docs, error messages, generated shell variables (`FALLBACK` /
+  `FALLBACK_HELPER`) and test fixtures use one vocabulary. No behavior change.
+
 ## [0.1.2] - 2026-12-20
 
 ### Changed
@@ -23,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Linux-only wiring tests for `src/index.ts` (session lifecycle, `PATH` shim install and
   cleanup, `/sudo-status` and `--reset`, project `.env` and loose-permission warnings, missing
-  kit, empty/unset secret), bringing line coverage to 96% (`core.ts` 100%).
+  askpass files, empty/unset secret), bringing line coverage to 96% (`core.ts` 100%).
 - `npm run coverage` (`node --test --experimental-test-coverage`) and a coverage step in CI.
 - `PI_TEST_SHELL` override for the shell differential tests, so they can run under `dash`.
 
@@ -68,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/sudo-status`, or generated runtime files.
 - Runtime directory and scripts are created `0700`, owned by the current user, and verified
   before the shim becomes active.
-- Empty `PI_SUDO_ASKPASS_PASSWORD` is an error, not a fallback to the kit helper.
+- Empty `PI_SUDO_ASKPASS_PASSWORD` is an error, not a fallback to the askpass helper.
 - The extension is a complete no-op on non-Linux platforms.
 
 [Unreleased]: https://github.com/mucklorna/pi-sudo-askpass-agent/compare/v0.1.2...HEAD

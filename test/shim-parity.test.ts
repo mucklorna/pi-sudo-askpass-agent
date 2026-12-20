@@ -64,7 +64,7 @@ function makeFixture(): Fixture {
     ["sudo-stub.sh", SUDO_STUB],
     ["guard-stub.sh", GUARD_STUB],
     ["askpass-stub.sh", ASKPASS_STUB],
-    ["kit-stub.sh", ASKPASS_STUB],
+    ["fallback-stub.sh", ASKPASS_STUB],
     ["pass", "pass-content"],
   ];
   for (const [name, content] of files) {
@@ -82,7 +82,7 @@ function makeFixture(): Fixture {
       guardPath: toPosix(join(dir, "guard-stub.sh")),
       askpassHelperPath: toPosix(join(dir, "askpass-stub.sh")),
       runtimeDir: toPosix(runtime),
-      kitHelperPath: toPosix(join(dir, "kit-stub.sh")),
+      fallbackHelperPath: toPosix(join(dir, "fallback-stub.sh")),
       passFilePath: toPosix(join(dir, "pass")),
     }),
   );
@@ -167,16 +167,16 @@ test("shim ≡ classifySudoArgs: 120-vector fuzz", skipWithoutShell, () => {
   });
 });
 
-// §6.2: kit-fallback preflight; §6.3 (rev.): HELPER is checked unconditionally before sudo.
-test("shim: kit-fallback preflight and a missing HELPER refuse before sudo", skipWithoutShell, () => {
-  // env unset + kit and pass present → auth reaches sudo
+// §6.2: fallback preflight; §6.3 (rev.): HELPER is checked unconditionally before sudo.
+test("shim: fallback preflight and a missing HELPER refuse before sudo", skipWithoutShell, () => {
+  // env unset + fallback helper and pass present → auth reaches sudo
   withFixture((fx) => {
     const r = runShim(fx, ["-l"], { PI_SUDO_ASKPASS_PASSWORD: undefined });
     assert.deepEqual(r.argv, ["-A", "-l"]);
   });
-  // kit helper missing → refusal without calling sudo
+  // fallback helper missing → refusal without calling sudo
   withFixture((fx) => {
-    rmSync(join(fx.dir, "kit-stub.sh"), { force: true });
+    rmSync(join(fx.dir, "fallback-stub.sh"), { force: true });
     const r = runShim(fx, ["-l"], { PI_SUDO_ASKPASS_PASSWORD: undefined });
     assert.equal(r.status, 1);
     assert.equal(r.argv, null);
@@ -211,7 +211,7 @@ test("helper: one-shot, strict ONCE format and source selection", skipWithoutShe
     const helper = toPosix(join(fx.dir, "helper.sh"));
     writeFileSync(
       helper,
-      renderHelper({ runtimeDir: runtime, kitHelperPath: toPosix(join(fx.dir, "kit-stub.sh")) }),
+      renderHelper({ runtimeDir: runtime, fallbackHelperPath: toPosix(join(fx.dir, "fallback-stub.sh")) }),
     );
     const run = (once: string | undefined, password: string | undefined) => {
       const env: Record<string, string> = {};

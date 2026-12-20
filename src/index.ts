@@ -40,15 +40,15 @@ const PROJECT_ENV_WARNING =
   "project .pi/.env defines PI_SUDO_ASKPASS_PASSWORD; move it to ~/.pi/agent/.env";
 const GLOBAL_ENV_WARNING = "~/.pi/agent/.env is accessible by group/other; run chmod 600";
 
-/** Home directory for baked-in kit paths (HOME wins over passwd). */
+/** Home directory for baked-in askpass paths (HOME wins over passwd). */
 function homeDir(): string {
   return process.env.HOME || homedir();
 }
 
-function kitFilePaths(): { kitHelper: string; guard: string; passFile: string } {
+function askpassFilePaths(): { fallbackHelper: string; guard: string; passFile: string } {
   const home = homeDir();
   return {
-    kitHelper: join(home, ".local", "bin", "sudo-askpass-agent"),
+    fallbackHelper: join(home, ".local", "bin", "sudo-askpass-agent"),
     guard: join(home, ".local", "bin", "sudo-faillock-guard"),
     passFile: join(home, ".config", "sudo", "pass"),
   };
@@ -149,18 +149,18 @@ export default function piSudoAskpassAgent(pi: ExtensionAPI): void {
 
   const buildStatusReport = (cwd: string): SudoStatusReport => {
     const uid = currentUid();
-    const kit = kitFilePaths();
-    const guardOk = userExecutableOk(readFileStat(kit.guard), uid);
-    const passOk = passFileOk(readFileStat(kit.passFile));
+    const paths = askpassFilePaths();
+    const guardOk = userExecutableOk(readFileStat(paths.guard), uid);
+    const passOk = passFileOk(readFileStat(paths.passFile));
     return {
       shimActive: runtimeDir !== null,
       reason: shimInactiveReason,
       breakerOpen: runtimeDir !== null && existsSync(join(runtimeDir, "breaker")),
       secretSource: classifySecretSource(process.env.PI_SUDO_ASKPASS_PASSWORD),
-      fallbackHelperOk: userExecutableOk(readFileStat(kit.kitHelper), uid),
+      fallbackHelperOk: userExecutableOk(readFileStat(paths.fallbackHelper), uid),
       passFileOk: passOk,
       guardOk,
-      headroom: guardOk ? readGuardHeadroom(kit.guard) : "unknown",
+      headroom: guardOk ? readGuardHeadroom(paths.guard) : "unknown",
       warnings: collectStatusWarnings(cwd),
     };
   };
@@ -184,7 +184,7 @@ export default function piSudoAskpassAgent(pi: ExtensionAPI): void {
       return;
     }
 
-    const kit = kitFilePaths();
+    const paths = askpassFilePaths();
     let newRuntime: string | null = null;
     try {
       newRuntime = mkdtempSync(join(tmpdir(), RUNTIME_PREFIX));
@@ -195,17 +195,17 @@ export default function piSudoAskpassAgent(pi: ExtensionAPI): void {
         shimPath,
         renderShim({
           sudoPath,
-          guardPath: kit.guard,
+          guardPath: paths.guard,
           askpassHelperPath,
           runtimeDir: newRuntime,
-          kitHelperPath: kit.kitHelper,
-          passFilePath: kit.passFile,
+          fallbackHelperPath: paths.fallbackHelper,
+          passFilePath: paths.passFile,
         }),
         { mode: SCRIPT_FILE_MODE },
       );
       writeFileSync(
         askpassHelperPath,
-        renderHelper({ runtimeDir: newRuntime, kitHelperPath: kit.kitHelper }),
+        renderHelper({ runtimeDir: newRuntime, fallbackHelperPath: paths.fallbackHelper }),
         { mode: SCRIPT_FILE_MODE },
       );
       chmodSync(shimPath, SCRIPT_FILE_MODE);

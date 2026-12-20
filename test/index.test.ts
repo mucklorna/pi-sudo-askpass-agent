@@ -36,9 +36,9 @@ function makeFixture(): Fixture {
   const guard = join(bin, "sudo-faillock-guard");
   writeFileSync(guard, GUARD_SCRIPT, { mode: 0o755 });
   chmodSync(guard, 0o755);
-  const kitHelper = join(bin, "sudo-askpass-agent");
-  writeFileSync(kitHelper, SCRIPT, { mode: 0o755 });
-  chmodSync(kitHelper, 0o755);
+  const fallbackHelper = join(bin, "sudo-askpass-agent");
+  writeFileSync(fallbackHelper, SCRIPT, { mode: 0o755 });
+  chmodSync(fallbackHelper, 0o755);
   const passFile = join(sudoConfig, "pass");
   writeFileSync(passFile, "secret\n");
   chmodSync(passFile, 0o600);
@@ -193,7 +193,7 @@ test("index: loose ~/.pi/agent/.env permissions warn but keep the shim active", 
   });
 });
 
-test("index: missing kit files and empty password are reported without the secret", { skip }, () => {
+test("index: missing askpass files and empty password are reported without the secret", { skip }, () => {
   withFixture((fx) => {
     rmSync(join(fx.home, ".local", "bin", "sudo-faillock-guard"));
     rmSync(join(fx.home, ".local", "bin", "sudo-askpass-agent"));

@@ -23,7 +23,7 @@ This pi package lets the agent run `sudo` without ever asking the user for a pas
 adding **nothing** to the system prompt or the tool list: no custom tools, no
 `before_agent_start` hook, no `promptGuidelines`. The agent just runs `sudo ...` and it works.
 
-It is a thin, defensive wrapper around the real `sudo` and the `sudo-askpass-agent-kit`:
+It is a thin, defensive wrapper around the real `sudo` and the `sudo-askpass-agent`:
 a per-session `PATH` shim that supplies
 the password through `SUDO_ASKPASS`, guards against locking yourself out with `pam_faillock`,
 and keeps the secret out of arguments, logs and files.
@@ -102,7 +102,7 @@ bash tool / pi.exec / MCP / subagents: `sudo ...`
   2. circuit breaker      refuse if <runtime>/breaker exists
   3. secret preflight     env set & non-empty → ok
                           env set & empty     → error, no fallback
-                          env not set         → kit helper + pass file must be ready
+                          env not set         → fallback helper + pass file must be ready
   4. helper check         askpass helper must be executable
   5. guard                sudo-faillock-guard --min 3 (fail-closed if absent)
   6. headroom before      before=$(... --headroom)
@@ -156,7 +156,7 @@ Pass-through commands (`-n`, `--help`, `--version`) keep working. Reset with
 - **Linux** (the extension is a no-op elsewhere).
 - **Node.js ≥ 22.19** (native TypeScript type stripping; no build step).
 - **pi.dev** with package support (`pi install`).
-- **`sudo-askpass-agent-kit`** installed for your user:
+- **`sudo-askpass-agent`** installed for your user:
   - `~/.local/bin/sudo-faillock-guard` — required for every auth call (fail-closed);
   - `~/.local/bin/sudo-askpass-agent` — fallback askpass helper;
   - `~/.config/sudo/pass` — fallback pass file (mode `600` or `400`, non-empty).
@@ -263,7 +263,7 @@ headroom: 7
 ## `/sudo-status`
 
 ```text
-/sudo-status          # read-only report: shim, breaker, secret source, kit files, guard, headroom
+/sudo-status          # read-only report: shim, breaker, secret source, askpass files, guard, headroom
 /sudo-status --reset  # clear the circuit breaker
 ```
 
@@ -275,7 +275,7 @@ headroom: 7
   - `shim: inactive` + `reason:` — e.g. `real sudo not found` or `project .pi/.env defines
     PI_SUDO_ASKPASS_PASSWORD`;
   - `secret: env | empty | fallback`;
-  - `guard: missing or bad` — checklist for installing the kit;
+  - `guard: missing or bad` — checklist for installing the askpass helpers;
   - `headroom: <number> | unknown`;
   - `warnings:` — project `.env` defines the key; `~/.pi/agent/.env` is group/other
     accessible.
@@ -302,15 +302,15 @@ headroom: 7
 - **Loose permissions warn.** If `~/.pi/agent/.env` is accessible to group/other (wider than
   `600`), a warning is shown; the shim stays active.
 - **Missing guard is fail-closed.** Without an executable `~/.local/bin/sudo-faillock-guard`,
-  auth calls are refused with a hint to install the kit.
+  auth calls are refused with a hint to install the askpass helpers.
 - **Empty variable is an error, not a fallback.** `PI_SUDO_ASKPASS_PASSWORD=""` fails; unset it
-  to use the kit helper. When the variable is unset, the kit helper and pass file are checked
-  in the shim (`-x` / `-s`) and fully validated node-side (`/sudo-status` and the kit helper
+  to use the fallback helper. When the variable is unset, the fallback helper and pass file are checked
+  in the shim (`-x` / `-s`) and fully validated node-side (`/sudo-status` and the fallback helper
   itself).
 - **Legacy invocation keeps working.** `SUDO_ASKPASS=... sudo -A` still resolves `sudo` to the
-  shim and gets our askpass helper; the kit helper is not invoked when
+  shim and gets our askpass helper; the fallback helper is not invoked when
   `PI_SUDO_ASKPASS_PASSWORD` is set.
-- **Bypasses.** `sudoedit` and direct calls to `/usr/bin/sudo` go around the shim. The kit's
+- **Bypasses.** `sudoedit` and direct calls to `/usr/bin/sudo` go around the shim. The helper's
   `--profile-export` option bypasses the guard — do not use it in agent sessions.
 - **No secret at rest in the runtime.** If pi crashes, an empty `0700` runtime directory with
   scripts and markers is left behind; no password is stored there. Stale directories from
@@ -340,7 +340,7 @@ Linux host.
 What the tests cover:
 
 - unit tests for the pure functions in `src/core.ts` (path handling, option classification,
-  secret source, kit/pass/guard checks, sudo resolution, script rendering, status formatting);
+  secret source, helper/pass/guard checks, sudo resolution, script rendering, status formatting);
 - a differential harness that executes the real rendered `/bin/sh` shim against stub
   `sudo`/`guard`/`askpass` programs and compares its branch with `classifySudoArgs` on hand
   picked vectors and a deterministic fuzz set;

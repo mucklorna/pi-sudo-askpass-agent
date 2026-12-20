@@ -27,7 +27,7 @@ before public disclosure.
 
 In scope:
 
-- `PI_SUDO_ASKPASS_PASSWORD` or the kit fallback password leaking into arguments, stdout,
+- `PI_SUDO_ASKPASS_PASSWORD` or the fallback askpass password leaking into arguments, stdout,
   stderr, logs, generated scripts, runtime files, or `/sudo-status`;
 - bypassing the circuit breaker, the `--min 3` guard, or the one-shot askpass marker;
 - a false-positive `sudo` resolution or a `PATH` shim that can be hijacked by another user;
@@ -39,5 +39,5 @@ Out of scope (documented limitations, see the README's security model):
 - `sudoedit` and direct calls to `/usr/bin/sudo` bypassing the `PATH` shim;
 - a project `.pi/.env` defining `PI_SUDO_ASKPASS_PASSWORD` (the shim is disabled with a
   warning);
-- issues in `pi-env-loader`, `sudo-askpass-agent-kit`, or `sudo` itself — report them to the
+- issues in `pi-env-loader`, `sudo-askpass-agent`, or `sudo` itself — report them to the
   respective project.

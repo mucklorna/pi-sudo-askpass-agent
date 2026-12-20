@@ -119,9 +119,9 @@ test("resolveRealSudo: null when no candidate is valid", () => {
 
 const shim = renderShim({ sudoPath: "/usr/bin/sudo", guardPath: "/home/u/.local/bin/sudo-faillock-guard",
                           askpassHelperPath: "/tmp/rt/askpass", runtimeDir: "/tmp/rt",
-                          kitHelperPath: "/home/u/.local/bin/sudo-askpass-agent",
+                          fallbackHelperPath: "/home/u/.local/bin/sudo-askpass-agent",
                           passFilePath: "/home/u/.config/sudo/pass" });
-const helper = renderHelper({ runtimeDir: "/tmp/rt", kitHelperPath: "/home/u/.local/bin/sudo-askpass-agent" });
+const helper = renderHelper({ runtimeDir: "/tmp/rt", fallbackHelperPath: "/home/u/.local/bin/sudo-askpass-agent" });
 
 test("shim: shebang, baked absolute paths, no eval and no PATH lookup for sudo", () => {
   assert.ok(shim.startsWith("#!/bin/sh"));
@@ -146,15 +146,15 @@ test("shim: refuses -S/-E with exit 1", () => {
   assert.ok(shim.includes("--stdin") && shim.includes("preserve-env"));
 });
 
-// Spec §6.2: PI_SUDO_ASKPASS_PASSWORD unset → the shim checks kit helper executability and
-// pass file non-emptiness; full permission checks live node-side/kit and are not duplicated here.
-test("shim: kit-fallback preflight — [ -x ] kit and [ -s ] pass, with the sudo-pass-set hint", () => {
-  assert.ok(shim.includes('KIT='));
+// Spec §6.2: PI_SUDO_ASKPASS_PASSWORD unset → the shim checks fallback helper executability and
+// pass file non-emptiness; full permission checks live node-side/helper and are not duplicated here.
+test("shim: fallback preflight — [ -x ] helper and [ -s ] pass, with the sudo-pass-set hint", () => {
+  assert.ok(shim.includes('FALLBACK='));
   assert.ok(shim.includes('PASS='));
-  assert.ok(shim.includes('[ ! -x "$KIT" ]'));
+  assert.ok(shim.includes('[ ! -x "$FALLBACK" ]'));
   assert.ok(shim.includes('[ ! -s "$PASS" ]'));
   assert.ok(shim.includes("sudo-pass-set"));
-  // full permission checks are not duplicated in sh (node-side/kit)
+  // full permission checks are not duplicated in sh (node-side/helper)
   assert.ok(!/\bstat\b/.test(shim) && !shim.includes("ls -l "));
 });
 
@@ -167,12 +167,12 @@ test("shim: HELPER executability is checked unconditionally before guard and sud
   assert.ok(!shim.includes('elif [ ! -x "$HELPER" ]'));
 });
 
-test("helper: atomic one-shot mkdir, env source, kit fallback", () => {
+test("helper: atomic one-shot mkdir, env source, fallback helper", () => {
   assert.ok(helper.startsWith("#!/bin/sh"));
   assert.ok(helper.includes('mkdir "$RUNTIME/$ONCE"'));
   assert.ok(helper.includes("*[!0-9]*")); // strict digits in once.<pid>.<time>
   assert.ok(helper.includes(`printf '%s\\n' "$PI_SUDO_ASKPASS_PASSWORD"`));
-  assert.ok(helper.includes('exec "$KIT_HELPER"'));
+  assert.ok(helper.includes('exec "$FALLBACK_HELPER"'));
   assert.ok(helper.includes("exit 1"));
 });
 
