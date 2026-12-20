@@ -1,6 +1,7 @@
 # pi-sudo-askpass-agent
 
 [![pi package](https://img.shields.io/badge/pi-package-6f42c1)](https://pi.dev/packages)
+[![npm](https://img.shields.io/npm/v/pi-sudo-askpass-agent)](https://www.npmjs.com/package/pi-sudo-askpass-agent)
 [![version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
 [![status](https://img.shields.io/badge/status-beta-yellow)](#status-and-limitations)
 [![CI](https://github.com/mucklorna/pi-sudo-askpass-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-sudo-askpass-agent/actions/workflows/ci.yml)
@@ -205,7 +206,7 @@ Loader behavior worth knowing ([full README](https://github.com/mucklorna/pi-env
 Install the package with pi:
 
 ```sh
-# From npm (after publishing)
+# From npm
 pi install npm:pi-sudo-askpass-agent
 pi install npm:pi-sudo-askpass-agent@0.1.0   # pin a version
 

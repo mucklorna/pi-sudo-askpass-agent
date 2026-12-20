@@ -12,6 +12,8 @@ import { classifySudoArgs, renderHelper, renderShim } from "../src/core.ts";
 const SHELL = findShell();
 
 function findShell(): string {
+  const override = process.env.PI_TEST_SHELL;
+  if (override) return existsSync(override) ? override : "";
   if (process.platform !== "win32") return existsSync("/bin/sh") ? "/bin/sh" : "";
   const found: string[] = [];
   try {

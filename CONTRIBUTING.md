@@ -14,6 +14,12 @@ npm test          # node --test (auto-discovers test/*.test.ts)
 npm run check     # tests + npm pack --dry-run
 ```
 
+To run the shell tests under a specific POSIX shell (for example `dash`):
+
+```sh
+PI_TEST_SHELL=/usr/bin/dash npm test
+```
+
 ## Ground rules
 
 - **Never run real `sudo` or `sudo -A` in tests.** On a host with `pam_faillock` a failed
