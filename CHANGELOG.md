@@ -12,8 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Repository migrated to the SHA-256 Git object format: commit, tree and tag IDs are now 64
   hex characters. History, tags and file contents are unchanged, but every ID differs from the
   pre-migration SHA-1 one, so existing clones must be re-cloned (Git cannot fetch across object
-  formats). The SHA-1 repository is kept read-only at
-  `mucklorna/pi-sudo-askpass-agent-sha1`.
+  formats). Releases were recreated from the same tags; the old SHA-1 repository is gone, so
+  only the SHA-256 history exists.
 
 ## [0.1.1] - 2026-12-20
 
