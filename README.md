@@ -5,7 +5,8 @@
 [![npm downloads](https://img.shields.io/npm/dm/pi-sudo-askpass-agent?color=cb3837)](https://www.npmjs.com/package/pi-sudo-askpass-agent)
 [![status](https://img.shields.io/badge/status-beta-yellow)](#status-and-limitations)
 [![CI](https://github.com/mucklorna/pi-sudo-askpass-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-sudo-askpass-agent/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-26%20passing-brightgreen)](#development-and-testing)
+[![tests](https://img.shields.io/badge/tests-31-brightgreen)](#development-and-testing)
+[![coverage](https://img.shields.io/badge/coverage-96%25-brightgreen)](#development-and-testing)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 [![zero prompt footprint](https://img.shields.io/badge/prompt%20footprint-zero-blueviolet)](#why-this-exists)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -324,8 +325,12 @@ the TypeScript types natively.
 
 ```sh
 npm test          # node --test (auto-discovers test/*.test.ts)
+npm run coverage  # node --test --experimental-test-coverage
 npm run check     # tests + npm pack --dry-run
 ```
+
+CI reports 96% line coverage (100% in `src/core.ts`, 90.84% in `src/index.ts`, 100%
+function coverage) on the Ubuntu / Node 24 job.
 
 CI runs `npm test` on Ubuntu, macOS and Windows with Node 22.19 and 24 (see
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)), plus a package-content check. All
