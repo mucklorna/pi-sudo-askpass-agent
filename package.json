@@ -16,7 +16,8 @@
   "publishConfig": { "access": "public", "provenance": true },
   "scripts": {
     "test": "node --test",
-    "test:watch": "node --test --watch test/",
+    "test:watch": "node --test --watch",
+    "coverage": "node --test --experimental-test-coverage",
     "check": "npm test && npm pack --dry-run",
     "prepublishOnly": "npm test"
   }

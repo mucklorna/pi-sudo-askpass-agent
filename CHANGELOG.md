@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README badges: link the pi.dev package page and npm package, add downloads, zero
+  dependencies, zero prompt footprint, security policy, and conventional commits badges.
+- `npm run coverage` (`node --test --experimental-test-coverage`) and Linux-only tests for
+  `src/index.ts` wiring (session lifecycle, `/sudo-status`, warnings), with coverage run in CI.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

@@ -29,7 +29,12 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Run tests
+        if: matrix.os != 'ubuntu-latest' || matrix.node != '24'
         run: npm test
+
+      - name: Run tests with coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        run: npm run coverage
 
       - name: Check package contents
         if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
