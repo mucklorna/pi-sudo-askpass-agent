@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { classifySudoArgs, renderHelper, renderShim } from "../src/core.ts";
@@ -65,7 +65,12 @@ function makeFixture(): Fixture {
     ["kit-stub.sh", ASKPASS_STUB],
     ["pass", "pass-content"],
   ];
-  for (const [name, content] of files) writeFileSync(join(dir, name), content);
+  for (const [name, content] of files) {
+    const path = join(dir, name);
+    writeFileSync(path, content);
+    // Linux enforces the executable bit when the shim execs a stub; Git Bash on Windows does not.
+    if (name.endsWith(".sh")) chmodSync(path, 0o755);
+  }
   const log = join(dir, "sudo.log");
   const shim = join(dir, "shim.sh");
   writeFileSync(
