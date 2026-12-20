@@ -358,9 +358,6 @@ pi-sudo-askpass-agent/
 ├── test/
 │   ├── core.test.ts        unit + rendering tests
 │   └── shim-parity.test.ts real /bin/sh differential + helper functional tests
-├── docs/
-│   ├── specs/          design spec (contract)
-│   └── plans/          implementation plan (historical record)
 ├── .github/
 │   ├── workflows/      CI (tests on Linux/macOS/Windows) and release publish
 │   ├── ISSUE_TEMPLATE/ bug/feature forms; security links to private advisories

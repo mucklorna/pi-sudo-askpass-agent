@@ -12,6 +12,8 @@ coverage/
 # Agent/session working files (not for publication)
 .superpowers/
 docs/memory.md
+docs/specs/
+docs/plans/
 
 # Logs and OS cruft
 *.log
