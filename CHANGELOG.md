@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
 ### Changed
 
 - Repository migrated to the SHA-256 Git object format: commit, tree and tag IDs are now 64
@@ -69,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Empty `PI_SUDO_ASKPASS_PASSWORD` is an error, not a fallback to the kit helper.
 - The extension is a complete no-op on non-Linux platforms.
 
-[Unreleased]: https://github.com/mucklorna/pi-sudo-askpass-agent/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/mucklorna/pi-sudo-askpass-agent/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/mucklorna/pi-sudo-askpass-agent/releases/tag/v0.1.2
 [0.1.1]: https://github.com/mucklorna/pi-sudo-askpass-agent/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mucklorna/pi-sudo-askpass-agent/releases/tag/v0.1.0

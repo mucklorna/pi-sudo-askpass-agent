@@ -1,6 +1,6 @@
 {
   "name": "pi-sudo-askpass-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Passwordless sudo PATH shim for pi.dev agent sessions on Linux — zero prompt footprint",
   "license": "MIT",
   "author": "mucklorna",
