@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- CI matrix trimmed to Ubuntu and Windows with Node 22.19 and 24 (macOS removed; the
+  package is a no-op there); jobs get a 10-minute timeout and manual dispatch. The publish
+  workflow drops the redundant OIDC probe and restricts manual runs to `main`.
+
 ## [0.1.3] - 2026-12-20
 
 ### Changed

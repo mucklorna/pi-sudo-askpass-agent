@@ -332,7 +332,7 @@ npm run check     # tests + npm pack --dry-run
 CI reports 96% line coverage (100% in `src/core.ts`, 90.84% in `src/index.ts`, 100%
 function coverage) on the Ubuntu / Node 24 job.
 
-CI runs `npm test` on Ubuntu, macOS and Windows with Node 22.19 and 24 (see
+CI runs `npm test` on Ubuntu and Windows with Node 22.19 and 24 (see
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)), plus a package-content check. All
 shell tests use stub binaries; the live acceptance test below is run manually on the target
 Linux host.
@@ -368,7 +368,7 @@ pi-sudo-askpass-agent/
 │   ├── core.test.ts        unit + rendering tests
 │   └── shim-parity.test.ts real /bin/sh differential + helper functional tests
 ├── .github/
-│   ├── workflows/      CI (tests on Linux/macOS/Windows) and release publish
+│   ├── workflows/      CI (tests on Linux/Windows) and release publish
 │   ├── ISSUE_TEMPLATE/ bug/feature forms; security links to private advisories
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── README.md
